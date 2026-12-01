@@ -2,16 +2,16 @@
 
 手机打开首页快捷入口，点系统麦克风听写，检查和修改文字后发送。Watch 只验证能否听写、确认、发请求和读状态。Apple Watch 上可用动作依系统版本与设备实测。入口共用同一 HTTPS 后端和记忆。
 
-![iPhone 与 Apple Watch 原型](diagrams/svg/04-mobile-watch-mockup.svg)
+![iPhone 与 Apple Watch 原型](visuals/exports/png/04-mobile-watch-mockup.png)
 
 [交互原型源码](diagrams/sources/prototype.html)可下载后用浏览器打开，演示接收、待确认和部分成功。
 
 **虚构案例。** 用户说「今天学懂了置信区间，晚上练了 40 分钟胸肌。最近睡不好，又担心找工作。下午和老师聊得很开心，找到工作后想买电脑。」计划结果是追加学习进展而不改变任务完成状态，记录运动和睡眠自述，匹配已有杂念并生成状态建议，人物歧义进入确认，电脑归入心愿。每个模块引用同一原文 ID。
 
-![一句话示例](diagrams/svg/02-one-sentence-demo.svg)
+![一句话示例](visuals/exports/png/02-one-sentence-demo.png)
 
 **统一协议。** 接收时认证，再持久化原文及用户、客户端请求 ID、服务端记录 ID、时间和时区、设备来源。按原文拆事实、计划、情绪、心愿及明确指令。检索匹配候选 ID，输出结构化执行计划。应用检查归属、字段、版本、幂等和权限。列表展示逐项前后差异、回执、失败原因、人工确认、恢复及可撤销范围。相同客户端 ID 与相同请求返回既有接收回执，内容冲突返回冲突。只有明确表示完成才更新完成状态。不明确的关联及删除等重要操作要确认。
 
 **状态。** 已接收、处理中、成功、部分成功、失败、待确认。第一版可先复用 SQL 状态与明细记录。请求达到平台超时之前返回接收回执，查询结果与执行分离。某个模块失败保留原文和其他成功项。离线在端侧留编辑文本，重试复用 ID，端侧用可撤销的小权限设备令牌，不内置数据库 Key。
 
-[低成本方案与边界](FEASIBILITY_REPORT.md) · [分发图](diagrams/svg/05-ai-routing-flow.svg)
+[低成本方案与边界](FEASIBILITY_REPORT.md) · [分发图](visuals/exports/png/05-ai-routing-flow.png)

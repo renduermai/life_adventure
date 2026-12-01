@@ -2,7 +2,7 @@
 
 面向个人记录、趋势和就医沟通准备。首页只展示核心变量，完整档案和证据按需展开。历史来源分开标记为医生记录、用户自述、设备数据和 AI 推测。所有下列内容均为未来设计。
 
-![健康总览原型](diagrams/svg/07-health-dashboard-mockup.svg)
+![健康总览原型](visuals/exports/png/07-health-dashboard-mockup.png)
 
 | 区域 | 最小设计及未知值处理 |
 | --- | --- |
@@ -15,4 +15,4 @@
 
 私有原图和结构化字段关联来源。字段记录单位、来源类型、采集日期和更正记录。单项指标、舌苔或相似历史不足以支持诊断、药物或补充剂剂量建议。报告与图片的读取、删除和导出在每次请求中验所有权。
 
-[六区域关系图](diagrams/svg/06-health-overview.svg) · [记忆架构](diagrams/svg/10-health-memory-architecture.svg)
+[六区域关系图](visuals/exports/png/06-health-overview.png) · [记忆架构](visuals/exports/png/10-health-memory-architecture.png)

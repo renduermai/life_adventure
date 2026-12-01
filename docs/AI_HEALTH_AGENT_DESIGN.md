@@ -6,8 +6,8 @@
 4. 汇总事实、证据、反证、未知、可能原因和优先级、可讨论的就医时机、可选生活建议、后续观察项。明确哪些是推断，不编造概率和文献。不得调整药物或补充剂剂量。证据不足时保存局限说明及适当的专业帮助方向。
 5. 保存本轮回答、来源和规则版本、分析、报告编号和发送状态。允许查看、追加反馈、再分析、删除与导出。发送前预览并确认已验证的私人地址，默认只发摘要或受保护入口。
 
-![报告工作流](diagrams/svg/08-health-agent-flow.svg)
+![报告工作流](visuals/exports/png/08-health-agent-flow.png)
 
-![动态问卷原型](diagrams/svg/09-health-questionnaire-mockup.svg)
+![动态问卷原型](visuals/exports/png/09-health-questionnaire-mockup.png)
 
 第一版用 Python 状态机、Pydantic 白名单和 SQL 历史检索。先证明分支、恢复与审计可用，再评估 LangGraph 是否减少多分支维护负担。现有输入不自动生成报告或推送健康资料。

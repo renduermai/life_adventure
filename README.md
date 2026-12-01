@@ -2,7 +2,7 @@
 
 通过一次自然表达，辅助整理任务、经历与生活秩序。**当前是可本机运行的个人工作与成长系统。跨设备统一输入、健康修炼与主动提醒处于规划。**
 
-![产品全景：现有网页与规划跨设备入口通向长期记忆及反馈](docs/diagrams/svg/01-product-overview.svg)
+![产品全景：现有网页与规划跨设备入口通向长期记忆及反馈](docs/visuals/exports/png/01-product-overview.png)
 
 ## 为什么做，怎么用
 
@@ -10,15 +10,23 @@
 
 > 未来演示，虚构示例。说「今天学懂置信区间，健身四十分钟，又担心找工作」，系统先保存原文，再分别建议更新学习进展、运动记录和杂念。待确认项与已完成项分别回执。
 
-[一句话分发示例](docs/diagrams/svg/02-one-sentence-demo.svg) · [现有能力与部署核验](docs/SYSTEM_ARCHITECTURE.md)
+![一句话分发示例：虚构输入与规划处理回执](docs/visuals/exports/png/02-one-sentence-demo.png)
+
+[现有能力与部署核验](docs/SYSTEM_ARCHITECTURE.md)
 
 ## 下一步与最终形态
 
-1. **随身入口（规划）**　先验证常驻 HTTPS 后端和 iPhone 系统听写。用原文接收、低风险分发、操作预览及状态回执完成最小闭环。Watch 真机验证随后进行。[交互设计](docs/MOBILE_WATCH_DESIGN.md) · [设备原型](docs/diagrams/svg/04-mobile-watch-mockup.svg)
-2. **健康修炼（规划）**　先覆盖身体指标、运动日历和证据留存。随后评估营养与恢复记录、医生与用户数据区分、动态问卷、辅助报告以及经确认的邮件。[健康设计](docs/HEALTH_SYSTEM_DESIGN.md) · [问卷原型](docs/diagrams/svg/09-health-questionnaire-mockup.svg) · [健康报告流程](docs/AI_HEALTH_AGENT_DESIGN.md)
+1. **随身入口（规划）**　先验证常驻 HTTPS 后端和 iPhone 系统听写。用原文接收、低风险分发、操作预览及状态回执完成最小闭环。Watch 真机验证随后进行。[交互设计](docs/MOBILE_WATCH_DESIGN.md) · [设备原型](docs/visuals/exports/png/04-mobile-watch-mockup.png)
+2. **健康修炼（规划）**　先覆盖身体指标、运动日历和证据留存。随后评估营养与恢复记录、医生与用户数据区分、动态问卷、辅助报告以及经确认的邮件。[健康设计](docs/HEALTH_SYSTEM_DESIGN.md) · [问卷原型](docs/visuals/exports/png/09-health-questionnaire-mockup.png) · [健康报告流程](docs/AI_HEALTH_AGENT_DESIGN.md)
 3. **长期愿景**　设备负责输入和反馈，AI 理解表达，程序校验与执行，云端保存可追溯的个人长期记忆。[五层产品愿景](docs/PRODUCT_VISION.md) · [分阶段路线](docs/NEXT_STAGE_PLAN.md)
 
-[可行性与成本](docs/FEASIBILITY_REPORT.md) · [隐私与评测](docs/PRIVACY_AND_SAFETY.md) · [14 张图表与原型](docs/diagrams/README.md)
+[可行性与成本](docs/FEASIBILITY_REPORT.md) · [隐私与评测](docs/PRIVACY_AND_SAFETY.md) · [14 张图表与原型](docs/visuals/README.md)
+
+![规划中的 iPhone 与 Apple Watch 随身入口](docs/visuals/exports/png/03-mobile-watch-architecture.png)
+
+![健康修炼首页设计与虚构数据](docs/visuals/exports/png/07-health-dashboard-mockup.png)
+
+![动态健康问卷表单设计与虚构数据](docs/visuals/exports/png/09-health-questionnaire-mockup.png)
 
 ## 版本 2 的新增与调整
 

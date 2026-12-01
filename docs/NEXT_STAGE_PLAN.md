@@ -13,4 +13,4 @@
 
 详见 [随身入口](MOBILE_WATCH_DESIGN.md)、[健康修炼](HEALTH_SYSTEM_DESIGN.md)、[隐私及评测](PRIVACY_AND_SAFETY.md)。[既有研发路线](ROADMAP.md)保留历史阶段。
 
-![阶段路线](diagrams/svg/13-roadmap.svg)
+![阶段路线](visuals/exports/png/13-roadmap.png)
