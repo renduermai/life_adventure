@@ -1,8 +1,24 @@
-# 人生冒险之旅 / Life Adventure
+# 人生冒险系统 / Personal AI Life OS
 
-一个本地运行的个人工作与成长系统。把长期目标拆成主线和副本，记录专注与行动，也可以整理杂念、维护生活节奏，或用 AI 从自己的记录中提取线索。
+通过一次自然表达，辅助整理任务、经历与生活秩序。**当前是可本机运行的个人工作与成长系统。跨设备统一输入、健康修炼与主动提醒处于规划。**
 
-项目使用 FastAPI、Jinja2、原生 CSS/JavaScript、SQLAlchemy、PostgreSQL 和 Alembic。灵石区统一管理模型连接与用途。默认从本机浏览器访问，数据库和私有图片可保存在 Supabase。
+![产品全景：现有网页与规划跨设备入口通向长期记忆及反馈](docs/diagrams/svg/01-product-overview.svg)
+
+## 为什么做，怎么用
+
+日常一段话常常包含事实、感受和计划。精力有限时，逐页填表很难坚持。**今天**可以登录网页版，管理主副本、补记历练、整理杂念和回忆，并在「人生运行系统」记录近况。**未来**希望用手机或手表先听写并确认，让系统自动提出跨区域的更新建议。
+
+> 未来演示，虚构示例。说「今天学懂置信区间，健身四十分钟，又担心找工作」，系统先保存原文，再分别建议更新学习进展、运动记录和杂念。待确认项与已完成项分别回执。
+
+[一句话分发示例](docs/diagrams/svg/02-one-sentence-demo.svg) · [现有能力与部署核验](docs/SYSTEM_ARCHITECTURE.md)
+
+## 下一步与最终形态
+
+1. **随身入口（规划）**　先验证常驻 HTTPS 后端和 iPhone 系统听写。用原文接收、低风险分发、操作预览及状态回执完成最小闭环。Watch 真机验证随后进行。[交互设计](docs/MOBILE_WATCH_DESIGN.md) · [设备原型](docs/diagrams/svg/04-mobile-watch-mockup.svg)
+2. **健康修炼（规划）**　先覆盖身体指标、运动日历和证据留存。随后评估营养与恢复记录、医生与用户数据区分、动态问卷、辅助报告以及经确认的邮件。[健康设计](docs/HEALTH_SYSTEM_DESIGN.md) · [问卷原型](docs/diagrams/svg/09-health-questionnaire-mockup.svg) · [健康报告流程](docs/AI_HEALTH_AGENT_DESIGN.md)
+3. **长期愿景**　设备负责输入和反馈，AI 理解表达，程序校验与执行，云端保存可追溯的个人长期记忆。[五层产品愿景](docs/PRODUCT_VISION.md) · [分阶段路线](docs/NEXT_STAGE_PLAN.md)
+
+[可行性与成本](docs/FEASIBILITY_REPORT.md) · [隐私与评测](docs/PRIVACY_AND_SAFETY.md) · [14 张图表与原型](docs/diagrams/README.md)
 
 ## 版本 2 的新增与调整
 
@@ -91,3 +107,10 @@ notepad .env
 集成测试需要通过 `TEST_DATABASE_URL` 显式连接可创建隔离 schema 的测试库。浏览器检查可使用本机 Edge。各模块的验证结果和前置条件见 [验收记录](docs/ACCEPTANCE.md) 和 [功能进度](docs/PROGRESS.md)。
 
 GitHub 保存代码、迁移和开发资料。`main` 保留连续版本历史，`1` 和 `2` 分别记录两个代码版本。完整恢复另需 PostgreSQL 数据备份、私有 Supabase Storage 图片及独立备份、服务端配置，以及保存在可信位置的密钥。站内导出仅覆盖部分数据。具体步骤见 [备份与恢复](docs/RECOVERY.md)。
+
+## 联系方式 / Contact
+
+欢迎交流 AI 应用、Agent 工程、数据分析及个人项目。
+
+- 邮箱 / Email：[1124742205@qq.com](mailto:1124742205@qq.com)
+- 个人网站 / Website：[myrenduermai.com](https://myrenduermai.com)
