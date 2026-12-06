@@ -1,0 +1,100 @@
+<link rel="stylesheet" href="{{ url_for('static', path='css/memory_resonance.css') }}">
+{% if not resonance_started %}
+<section class="card resonance-welcome">
+  <h2>人际共鸣图谱</h2>
+  <p>欢迎来到【人际共鸣图谱】，在这里你会看到过往结识的精神导师、朋友搭子与你交互的共鸣的依据，我会用AI分析你们过往的交互潜在信息，帮助你更加了解自己，知道为啥你们会遇见，你们的精神世界是怎样的，你们价值观的相同与差异，一些有意思的细节，为什么与他们相处舒服，以及你未来如何更了解自己，如何主动识别这样的人</p>
+  <p>另外，我想说，这些潜在信息其实与你的价值观深度强相关，很多人可能没意识到这个点的威力，对生活选择的影响~</p>
+  <p>我还会在生活聊天或者工作面试中，给你一些提问，帮助你识别对面是一个怎样的人</p>
+  <a class="button primary" href="/shining-memories/resonance?start=true">点击开始</a>
+  <p class="resonance-tip">tips：这个区域的灵感是2026.12.6傍晚，我搜索动漫的时候，突然想到几位朋友，他们好像都喜欢动漫or游戏or漫画，而且都是主动识别了我，所以我和GPT探讨了一下，他们是如何识别到我的，以及为啥我们相处的让我很放松...</p>
+</section>
+{% else %}
+{% macro rows(key, heading=true) %}
+{% set title, columns, _ = resonance_groups[key] %}
+<div class="resonance-group" data-group="{{ key }}">
+  <div class="resonance-heading">
+    {% if heading %}<h3>{{ title }}</h3>{% endif %}
+    <button type="button" class="resonance-action" data-add disabled aria-label="新增{{ title }}条目">新增</button>
+  </div>
+  <table class="resonance-table">
+    <thead><tr>{% for column in columns %}<th scope="col">{{ column }}</th>{% endfor %}<th scope="col">操作</th></tr></thead>
+    <tbody></tbody>
+  </table>
+  <p class="muted" data-empty hidden>暂无条目。</p>
+  <form class="resonance-editor" hidden>
+    {% for column in columns %}
+    <label>{{ column }}<textarea rows="2" required maxlength="500"></textarea></label>
+    {% endfor %}
+    <div class="resonance-edit-actions"><button type="submit" class="resonance-action">保存</button><button type="button" class="resonance-action" data-cancel>取消</button></div>
+  </form>
+</div>
+{% endmacro %}
+<script src="{{ url_for('static', path='js/memory_resonance.js') }}" defer></script>
+<div id="resonance-board">
+  <header class="resonance-board-title">
+    <h2>人际共鸣图谱</h2>
+    <div class="resonance-header-actions">
+      <a class="resonance-action" href="/shining-memories/resonance">查看介绍</a>
+      <button type="button" class="resonance-action resonance-version-link" id="resonance-open-versions" aria-controls="resonance-versions" aria-expanded="false" disabled>回退版本</button>
+    </div>
+  </header>
+  <p class="muted">初始内容来自设计参考，可逐条修改。对他人精神世界的理解可随交往更新。</p>
+  <p id="resonance-status" role="status" aria-live="polite">正在读取图谱…</p>
+  <div id="resonance-panels" hidden>
+    <div class="resonance-tools">
+      <button type="button" class="button primary" id="resonance-open-import" aria-controls="resonance-import" aria-expanded="false">粘贴新思考，AI自动更新内容</button>
+      <button type="button" class="button secondary" id="resonance-analyze">AI更新关系依据</button>
+
+    </div>
+    <form id="resonance-import" class="card resonance-panel resonance-editor" hidden>
+      <label for="resonance-source">粘贴新的思考或 AI 回答</label>
+      <textarea id="resonance-source" rows="7" required maxlength="4500" placeholder="粘贴新的想法、相处观察或之前的 AI 回答"></textarea>
+      <button type="submit" class="button primary">提交并分析</button>
+    </form>
+    <section id="resonance-versions" class="card resonance-panel" hidden>
+      <h3>最近 6 个导入版本</h3>
+      <p class="muted">回退会把当前图谱恢复为选中版本保存时的内容，包括当时的手动编辑。</p>
+      <p id="resonance-versions-status" role="status"></p>
+      <ul id="resonance-version-list"></ul>
+    </section>
+    <section class="card resonance-panel">{{ rows('traits') }}</section>
+    <section class="card resonance-panel">
+      <div class="resonance-pair">
+        <div class="resonance-inset">
+          <figure class="resonance-figure">
+            <svg viewBox="0 0 400 300" aria-hidden="true"><circle cx="200" cy="150" r="136" class="outer"></circle><circle cx="200" cy="150" r="100" class="middle"></circle><circle cx="200" cy="150" r="58" class="inner"></circle></svg>
+            <div class="resonance-rings"><span data-diagram="world:2"></span><span data-diagram="world:1"></span><span data-diagram="world:0"></span></div>
+            <figcaption>外在评价存在，精神内核可有不同的优先级。</figcaption>
+          </figure>
+          {{ rows('world') }}
+        </div>
+        <div class="resonance-inset">
+          <figure class="resonance-figure">
+            <svg viewBox="0 0 400 300" aria-hidden="true"><circle cx="146" cy="150" r="120" class="middle"></circle><circle cx="254" cy="150" r="120" class="inner"></circle></svg>
+            <div class="resonance-venn"><span data-diagram="values:0"></span><span data-diagram="values:1"></span><span data-diagram="values:2"></span></div>
+            <figcaption>价值观的交集让你们靠近，差异需要彼此尊重。</figcaption>
+          </figure>
+          {{ rows('values') }}
+        </div>
+      </div>
+    </section>
+    <section class="card resonance-panel">
+      <h3>为什么你和他们相处时特别舒服？</h3>
+      <p class="muted">可以从相处中的心理安全感、表达自由和独立空间来观察。</p>
+      <div class="resonance-pair">
+        <div class="resonance-inset resonance-drain">{{ rows('drain') }}<p>自我监控增加 · 精神能量消耗</p></div>
+        <div class="resonance-inset resonance-ease">{{ rows('ease') }}<p>自我监控减少 · 精神能量恢复</p></div>
+      </div>
+    </section>
+    <section class="card resonance-panel">{{ rows('details') }}</section>
+    <section class="card resonance-panel">
+      <h3>如何识别这样的朋友搭子或工作团队？</h3>
+      <div class="resonance-pair">
+        <div class="resonance-inset">{{ rows('friend_questions') }}</div>
+        <div class="resonance-inset">{{ rows('work_questions') }}</div>
+      </div>
+    </section>
+    <section class="card resonance-panel">{{ rows('care') }}</section>
+  </div>
+</div>
+{% endif %}

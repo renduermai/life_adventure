@@ -31,6 +31,7 @@ from app.modules.shining_memories.people import models as people_models  # noqa:
 from app.modules.shining_memories.people import analysis_models as person_analysis_models  # noqa: F401
 from app.modules.shining_memories.items import models as memory_items_models  # noqa: F401
 from app.modules.shining_memories.wishes import models as memory_wishes_models  # noqa: F401
+from app.modules.shining_memories import resonance as memory_resonance_models  # noqa: F401
 
 from app.modules.life_os import problem_models as life_os_problem_models  # noqa: F401
 from app.modules.life_os import models as life_os_models  # noqa: F401

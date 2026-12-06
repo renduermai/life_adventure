@@ -85,6 +85,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(friends_router)
     from app.modules.shining_memories.people.friend_map import router as friend_map_router
     app.include_router(friend_map_router)
+    from app.modules.shining_memories.resonance import GROUPS as resonance_groups, router as resonance_router
+    app.include_router(resonance_router)
     from app.modules.shining_memories.people.analysis_router import router as person_analysis_router
     app.include_router(person_analysis_router)
     from app.modules.shining_memories.items.router import router as memory_items_router
@@ -184,13 +186,14 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     @app.get('/shining-memories', response_class=HTMLResponse)
     @app.get('/shining-memories/{section}', response_class=HTMLResponse)
-    def shining_memories(request: Request, section: str = 'people'):
+    def shining_memories(request: Request, section: str = 'people', start: bool = False):
         from fastapi import HTTPException
-        if section not in {'people', 'friends', 'items', 'wishes'}:
+        if section not in {'people', 'friends', 'resonance', 'items', 'wishes'}:
             raise HTTPException(404, '页面不存在')
         return templates.TemplateResponse(request=request, name='shining_memories/page.html', context={
             'pages': PAGES, 'page': 'shining-memories', 'current': PAGES['shining-memories'],
-            'app_name': settings.app_name, 'section': section})
+            'app_name': settings.app_name, 'section': section,
+            'resonance_started': start, 'resonance_groups': resonance_groups})
 
     @app.get("/distractions", response_class=HTMLResponse)
     def distractions(request: Request):

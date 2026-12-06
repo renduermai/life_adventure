@@ -9,7 +9,7 @@ from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
 
 from app.core.config import Settings, postgres_url
 
-EXPECTED_REVISION = "0038_root_development"
+EXPECTED_REVISION = "0041_resonance_evidence"
 logger = logging.getLogger("adventure_camp")
 
 
