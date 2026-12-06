@@ -12,8 +12,8 @@ const preset = {
 };
 let state, today, zone, schemeId, focusDay, selectedDay, eventId, stageIndex;
 let range='full', custom, highlight, events=new Map(), saving=false;
-let replaying=false, resume=true, memoryId, pausedAt=0, playbackTimer;
-let mapWidth=0;
+let replaying=false, resume=true, memoryId, pausedAt=0, playbackTimer, cardAnimation, hovering=false;
+let mapWidth=0, pendingOriginal='', archiveLimit=30, sourcesOffset=0;
 
 function element(tag, text, attrs={}) {
     const node=document.createElement(tag);
@@ -28,10 +28,18 @@ function feedback(message='', error=false) {
     target.classList.toggle('tl-error',error);
 }
 function scheme(data=state.data) { return data.schemes.find(item=>item.id===schemeId) || data.schemes.find(item=>item.name==='年龄阶段') || data.schemes[0]; }
+function ref(event) {
+    return event.source ? state.references?.[event.source.kind+':'+event.source.id] : null;
+}
+function effectiveDate(event) {
+    const date=event.date || ref(event)?.date;
+    return date && date>=state.data.birth ? date : null;
+}
+function eventTitle(event) {return event.source && event.title==='已关联记录' ? ref(event)?.label || '来源已不可读取' : event.title;}
 function elapsed() { return today-ordinal(state.data.birth); }
 function fullRange() {
     const first=ordinal(state.data.birth);
-    return [first,Math.max(first+state.data.total_days-1,today,...state.data.events.map(event=>ordinal(event.end || event.date)))];
+    return [first,Math.max(first+state.data.total_days-1,today,...state.data.events.flatMap(event=>{const value=event.end||effectiveDate(event);return value?[ordinal(value)]:[];}))];
 }
 function interval() {
     const [first,last]=fullRange(), stages=bounds(scheme()?.stages || []);
@@ -50,7 +58,9 @@ function interval() {
 function collectEvents(){
     events=new Map();
     for(const event of state.data.events){
-        const day=ordinal(event.date);
+        const date=effectiveDate(event);
+        if(!date) continue;
+        const day=ordinal(date);
         if(!events.has(day)) events.set(day,[]);
         events.get(day).push(event);
     }
@@ -74,7 +84,7 @@ function redraw() {
     map.place($('glow'),today);
     map.place($('selected'),focusDay);
     const active=data.events.find(event=>event.id===memoryId);
-    map.place($('replay-point'),active ? ordinal(active.date):null);
+    map.place($('replay-point'),active && effectiveDate(active) ? ordinal(effectiveDate(active)):null);
     for(const node of document.querySelectorAll('[data-range]')) node.setAttribute('aria-pressed',String(node.dataset.range===range));
 }
 function refreshControls() {
@@ -83,7 +93,7 @@ function refreshControls() {
         const node=button(item.name,()=>{
             interact();schemeId=item.id;highlight=null;
             if(range==='stage') range='full';
-            refreshControls();redraw();
+            refreshControls();redraw();refreshLists();
         });
         node.setAttribute('aria-pressed',String(item.id===selected?.id));
         return node;
@@ -114,9 +124,9 @@ async function save(data) {
     try {
         state=await api('PUT',{revision:state.revision,...data});
         zone=state.timezone;
-        $('setup').hidden=true;$('board').hidden=false;
+        $('setup').hidden=true;$('board').hidden=false;$('records').hidden=false;
         if(['stage','custom'].includes(range) && interval()[1]<interval()[0]) range='full';
-        refreshControls();redraw();feedback('已保存。');
+        refreshControls();redraw();refreshLists();feedback('已保存。');
         return true;
     } catch(error) {
         feedback(error.message,true);return false;
@@ -227,7 +237,7 @@ $('profile').onsubmit=async event=>{
     for(const key of ['show_stats','animation','autoplay']) data[key]=f.elements[key].checked;
     if(old!==data.birth){
         for(const item of data.schemes) if(JSON.stringify(item.stages)===JSON.stringify(ageStages(old))) item.stages=ageStages(data.birth);
-        if(data.events.some(item=>item.date<data.birth) || data.schemes.some(item=>item.stages.some(stage=>stage.start<data.birth))){
+        if(data.events.some(item=>item.date&&item.date<data.birth) || data.schemes.some(item=>item.stages.some(stage=>stage.start<data.birth))){
             feedback('出生日期晚于已有阶段或事件，请先调整记录。',true);return;
         }
     }
@@ -267,62 +277,149 @@ const describeDay=day=>{
     return '人生第 '+format.format(day-ordinal(state.data.birth)+1)+' 天 · '+ageOn(state.data.birth,day)+' 岁'+(stage?' · '+stage.name:'');
 };
 function eventDate(event){
-    return {day:event.date,month:'约 '+event.date.slice(0,7),year:'约 '+event.date.slice(0,4),age:'约 '+event.time_label,stage:'约 '+event.time_label}[event.precision];
+    const date=effectiveDate(event);
+    if(!date)return '日期待定';
+    return {day:date,month:'约 '+date.slice(0,7),year:'约 '+date.slice(0,4),age:'约 '+event.time_label,stage:'约 '+event.time_label}[event.precision];
+}
+function entry(event, locateOnClick=false){
+    const article=element('article','',{className:'tl-entry'}), copy=element('div','');
+    const meta=eventDate(event)+' · '+event.categories.map(key=>categories[key][0]).join('、');
+    copy.append(element('small',meta),element('h3',eventTitle(event)),element('p',event.description));
+    if(event.people)copy.append(element('p','相关人物 · '+event.people));
+    const reference=ref(event);
+    if(reference) copy.append(element('a','查看来源 · '+reference.module,{href:reference.path}));
+    else if(event.source) copy.append(element('p','来源已删除或无法访问。'));
+    if(event.categories.includes('wish')) copy.append(element('p',
+        {open:'尚未展开',realized:'已经实现',released:'不再追求'}[event.wish_state]||'尚未展开'));
+    const actions=element('div','',{className:'tl-actions'});
+    actions.append(button(locateOnClick?'查看':'编辑',()=>{
+        if(!locateOnClick){editEvent(event);return;}
+        openEntry(event);
+    }));
+    if(!locateOnClick){
+        actions.append(button('删除',async()=>{
+            if(!confirm('删除「'+eventTitle(event)+'」的时间轴条目？'))return;
+            await replaceEvent(event.id,null);
+        }));
+        if(event.source) actions.append(button('解除来源',async()=>{
+            if(!confirm('解除来源关联？你的标题和感悟会保留。'))return;
+            await replaceEvent(event.id,{...event, source:null,
+                title:event.title==='已关联记录'?'原来源已解除':event.title,
+                date:effectiveDate(event)||iso(today)});
+        }));
+        if(event.original_text) {
+            const original=element('details','');
+            original.append(element('summary','原始输入'),element('p',event.original_text));
+            copy.append(original);
+        }
+        const history=event.wish_history||[];
+        if(history.length) {
+            const versions=element('details','');
+            versions.append(element('summary','心愿变更记录'),...history.map(item=>element('p',
+                item.date+' · '+({open:'尚未展开',realized:'已经实现',released:'不再追求'}[item.state])+' · '+item.title+(item.target?' · '+item.target:''))));
+            copy.append(versions);
+        }
+        const reflections=element('div','',{className:'tl-reflections'});
+        for(const item of event.reflections||[]){
+            reflections.append(element('small',item.date+' · '+item.age+' 岁'+(item.stage?' · '+item.stage:'')),element('p',item.text));
+        }
+        const form=element('form','',{hidden:true});
+        const input=element('textarea','',{required:true,maxLength:1000,rows:3,ariaLabel:'补充感悟'});
+        form.append(input,element('button','保存感悟',{type:'submit'}));
+        form.onsubmit=async submit=>{
+            submit.preventDefault();
+            const text=input.value.trim();
+            if(!text)return;
+            const stage=stageAt(bounds(scheme()?.stages||[]),today)?.name||'';
+            await replaceEvent(event.id,{...event,reflections:[...(event.reflections||[]),
+                {text,date:iso(today),age:ageOn(state.data.birth,today),stage}]});
+        };
+        const write=button('现在的我想补充一句话',()=>{form.hidden=!form.hidden;if(!form.hidden)input.focus();});
+        reflections.append(write,form);copy.append(reflections);
+    }
+    article.append(copy,actions);
+    return article;
+}
+let undatedId;
+async function replaceEvent(id, record) {
+    const data=structuredClone(state.data);
+    const index=data.events.findIndex(item=>item.id===id);
+    if(index<0)return false;
+    if(record)data.events[index]=record;else data.events.splice(index,1);
+    if(!await save(data))return false;
+    if(undatedId===id) undatedId=record?.id;
+    showDay();$('event-form').hidden=true;
+    return true;
 }
 function showDay(){
-    $('day-title').textContent=iso(selectedDay);$('day-info').textContent=describeDay(selectedDay);
+    const event=state.data.events.find(item=>item.id===undatedId);
+    $('day-title').textContent=selectedDay===null?'日期待定':iso(selectedDay);
+    $('day-info').textContent=selectedDay===null?'':describeDay(selectedDay);
     const list=$('day-events');list.replaceChildren();
-    for(const event of events.get(selectedDay)||[]){
-        const article=element('article','',{className:'tl-entry'}), copy=element('div','');
-        const meta=eventDate(event)+' · '+event.categories.map(key=>categories[key][0]).join('、');
-        copy.append(element('small',meta),element('h3',event.title),element('p',event.description));
-        if(event.people) copy.append(element('small','相关人物 · '+event.people));
-        const actions=element('div','',{className:'tl-actions'});
-        actions.append(button('编辑',()=>editEvent(event)),button('删除',async()=>{
-            if(!confirm('删除「'+event.title+'」？'))return;
-            const data=structuredClone(state.data);data.events=data.events.filter(item=>item.id!==event.id);
-            if(await save(data)){showDay();$('event-form').hidden=true;}
-        }));
-        article.append(copy,actions);list.append(article);
-    }
-    if(!list.children.length)list.append(element('p','这一天还没有记录。'));
+    for(const item of (selectedDay===null ? event?[event]:[] : events.get(selectedDay)||[])) list.append(entry(item));
+    if(!list.children.length && selectedDay!==null)list.append(element('p','这一天还没有记录。'));
 }
 function openDay(day) {
-    interact();selectedDay=day;showDay();$('event-form').hidden=true;
+    interact();selectedDay=day;undatedId=null;showDay();$('event-form').hidden=true;$('new-event').hidden=day===null;
     if(!$('day-dialog').open) $('day-dialog').showModal();
+}
+function openEntry(event) {
+    const date=effectiveDate(event);
+    if(date){const day=ordinal(date);locate(day);openDay(day);}
+    else {openDay(null);undatedId=event.id;showDay();}
+}
+function wishField(){
+    $('wish-field').hidden=!$('event-categories').querySelector('input[value=wish]').checked;
 }
 function editEvent(event) {
     const f=$('event-form');
     eventId=event?.id;
+    pendingOriginal=event?.original_text||'';
     for(const key of ['title','description','end','time_label','people'])f.elements[key].value=event?.[key]||'';
-    f.elements.precision.value=event?.precision||'day';f.elements.date.value=event?.date||iso(selectedDay);
+    f.elements.precision.value=event?.precision||'day';
+    f.elements.date.value=event ? event.date||'' : selectedDay===null?'':iso(selectedDay);
+    f.elements.wish_state.value=event?.wish_state||'open';
+    f.elements.importance.value=event?.importance||3;
     f.elements.private.checked=event?.private??true;f.elements.replay.checked=event?.replay??false;
     for(const node of $('event-categories').querySelectorAll('input')) node.checked=(event?.categories || [selectedDay>today?'wish':'daily']).includes(node.value);
+    wishField();
     f.hidden=false;f.elements.title.focus();
 }
 $('event-categories').append(...Object.entries(categories).map(([key,[name]])=>{
     const label=element('label',''), input=element('input','',{type:'checkbox',value:key});
-    label.append(input,document.createTextNode(name));return label;
+    input.onchange=wishField;label.append(input,document.createTextNode(name));return label;
 }));
 $('new-event').onclick=()=>editEvent();
 $('event-form').onsubmit=async event=>{
     event.preventDefault();
     const f=event.currentTarget, v=f.elements, data=structuredClone(state.data);
     const previous=data.events.find(item=>item.id===eventId);
-    const record={...previous,id:eventId||crypto.randomUUID(),importance:previous?.importance||3};
+    const record={...previous,id:eventId||crypto.randomUUID(),importance:Number(v.importance.value)};
     for(const key of ['title','description','date','precision','time_label','people']) record[key]=v[key].value.trim();
-    record.end=v.end.value||null;record.private=v.private.checked;record.replay=v.replay.checked;
+    record.date=record.date||null;record.end=v.end.value||null;record.private=v.private.checked;record.replay=v.replay.checked;
+    record.original_text=pendingOriginal;
     record.categories=[...$('event-categories').querySelectorAll('input:checked')].map(input=>input.value);
-    if(!record.title||!record.categories.length||record.date<data.birth||(record.end&&record.end<record.date)
+    const wish=record.categories.includes('wish');
+    record.wish_state=wish?v.wish_state.value:'open';
+    if(!record.title||!record.categories.length||(!record.date&&!wish&&!record.source)
+        ||(record.wish_state==='realized'&&(!record.date||ordinal(record.date)>today))
+        ||(record.date&&record.date<data.birth)||(record.end&&(!record.date||record.end<record.date))
         || (['age','stage'].includes(record.precision)&&!record.time_label)){
         feedback('请检查标题、日期、时间说明和分类。',true);return;
     }
-    if(['month','year'].includes(record.precision)){
+    if(record.date && ['month','year'].includes(record.precision)){
         const candidate=record.precision==='month'?record.date.slice(0,7)+'-01':record.date.slice(0,4)+'-01-01';
         record.date=candidate<data.birth?data.birth:candidate;
     }
+    if(wish && (!previous || ['title','date','wish_state'].some(key=>record[key]!==previous[key]))){
+        record.wish_history=[...(previous?.wish_history||[]),
+            {date:iso(today),state:record.wish_state,target:record.date,title:record.title}].slice(-100);
+    }
     if(previous) data.events[data.events.indexOf(previous)]=record;else data.events.push(record);
-    if(await save(data)){selectedDay=ordinal(record.date);showDay();f.hidden=true;}
+    if(await save(data)){
+        const date=effectiveDate(record);selectedDay=date?ordinal(date):null;
+        undatedId=date?null:record.id;showDay();f.hidden=true;
+    }
 };
 
 function dayAt(event){
@@ -332,15 +429,15 @@ function dayAt(event){
 $('canvas').onpointermove=event=>{
     if(event.pointerType==='touch')return;
     const day=dayAt(event), tip=$('tooltip');
-    if(day===null){tip.hidden=true;return;}
-    interact(false);
+    if(day===null){hovering=false;tip.hidden=true;return;}
+    hovering=true;interact(false);
     const items=events.get(day)||[];
-    tip.textContent=iso(day)+'\n'+describeDay(day)+'\n'+(items.length ? items.length+' 条事件 · '+items.slice(0,3).map(item=>item.title).join('、'):'暂无人生事件');
+    tip.textContent=iso(day)+'\n'+describeDay(day)+'\n'+(items.length ? items.length+' 条事件 · '+items.slice(0,3).map(eventTitle).join('、'):'暂无人生事件');
     tip.hidden=false;
     tip.style.left=Math.max(8,Math.min(innerWidth-tip.offsetWidth-8,event.clientX+13))+'px';
     tip.style.top=Math.max(8,Math.min(innerHeight-tip.offsetHeight-8,event.clientY+14))+'px';
 };
-$('canvas').onpointerleave=()=>{$('tooltip').hidden=true;pausedAt=Date.now();};
+$('canvas').onpointerleave=()=>{hovering=false;$('tooltip').hidden=true;pausedAt=Date.now();};
 $('canvas').onclick=event=>{
     const day=dayAt(event);
     if(day!==null){$('tooltip').hidden=true;locate(day,false);openDay(day);}
@@ -358,16 +455,19 @@ $('canvas').onkeydown=event=>{
 function queue() {
     const filter=$('filter').value;
     return state.data.events.filter(event=>{
-        const day=ordinal(event.date);
+        const date=effectiveDate(event);
+        if(!date)return false;
+        const day=ordinal(date);
         if(!event.replay||event.private||!map.point(day))return false;
-        if(filter==='anniversary')return day<today&&event.precision==='day'&&event.date.slice(5)===iso(today).slice(5);
-        if(filter==='all')return day<=today&&!event.categories.includes('wish');
+        if(filter==='anniversary')return day<today&&event.precision==='day'&&date.slice(5)===iso(today).slice(5);
+        if(filter==='all')return day<=today&&(!event.categories.includes('wish')||event.wish_state==='realized');
         return event.categories.includes(filter) && (filter==='wish'||day<=today);
-    }).sort((left,right)=>left.date.localeCompare(right.date)||left.id.localeCompare(right.id));
+    }).sort((left,right)=>effectiveDate(left).localeCompare(effectiveDate(right))||left.id.localeCompare(right.id));
 }
 function playState(active) {
     replaying=active;clearTimeout(playbackTimer);
     $('play').textContent=active?'暂停':'播放';
+    if(!active)cardAnimation?.cancel();
     if(active) playbackTimer=setTimeout(()=>advance(1,true),Number($('speed').value));
 }
 function interact(clear=true){
@@ -390,11 +490,18 @@ function advance(direction,autoplay=false){
         ? (Math.max(0,last)+1+Math.floor(Math.random()*(available.length-1)))%available.length
         : last<0 ? (direction>0?0:available.length-1) : (last+direction+available.length)%available.length;
     const event=available[next];memoryId=event.id;
-    map.place($('replay-point'),ordinal(event.date));
+    map.place($('replay-point'),ordinal(effectiveDate(event)));
     const panel=$('memory');
     panel.querySelector('small').textContent=eventDate(event)+' · '+event.categories.map(key=>categories[key][0]).join('、');
-    panel.querySelector('h3').textContent=event.title;panel.querySelector('p').textContent=event.description;
+    panel.querySelector('h3').textContent=eventTitle(event);panel.querySelector('p').textContent=event.description;
     panel.hidden=false; playState(autoplay);
+    cardAnimation?.cancel();
+    if(autoplay && state.data.animation && !motion.matches){
+        cardAnimation=panel.animate([
+            {opacity:0,offset:0},{opacity:1,offset:.13},
+            {opacity:1,offset:.88},{opacity:0,offset:1},
+        ], Number($('speed').value));
+    }
 }
 $('filter').append(new Option('全部回忆','all'),new Option('历史上的今天','anniversary'),...Object.entries(categories).map(([key,[name]])=>new Option(name,key)));
 $('play').onclick=()=>{
@@ -409,7 +516,7 @@ setInterval(()=>{
     if(!state?.data||document.hidden)return;
     const current=todayIn(zone);
     if(today!==current){today=current;redraw();}
-    if(!replaying&&resume&&state.data.autoplay&&!motion.matches&&!document.querySelector('dialog[open]')
+    if(!replaying&&!hovering&&resume&&state.data.autoplay&&!motion.matches&&!document.querySelector('dialog[open]')
         && Date.now()-pausedAt>11000&&queue().length) advance(1,true);
 },1000);
 new ResizeObserver(()=>{
@@ -420,7 +527,96 @@ new ResizeObserver(()=>{
 api('GET').then(value=>{
     state=value;zone=state.timezone;today=todayIn(zone);pausedAt=Date.now();
     $('initial').elements.birth.max=iso(today);
-    if(state.data){$('board').hidden=false;refreshControls();redraw();}
+    if(state.data){$('board').hidden=false;$('records').hidden=false;refreshControls();redraw();refreshLists();}
     else $('setup').hidden=false;
     feedback();
 }).catch(error=>feedback(error.message,true));
+
+function refreshLists() {
+    const filter=$('archive-stage'), old=filter.value;
+    const stages=scheme()?.stages||[];
+    filter.replaceChildren(new Option('所有阶段',''),...stages.map(stage=>new Option(stage.name,stage.start)));
+    filter.value=stages.some(stage=>stage.start===old)?old:'';
+    renderArchive();
+    const wishes=state.data.events.filter(event=>event.categories.includes('wish'));
+    $('wish-list').replaceChildren(...wishes.map(event=>entry(event,true)));
+    if(!wishes.length)$('wish-list').append(element('p','还没有未来心愿。'));
+}
+
+function renderArchive() {
+    const query=$('search').value.trim().toLocaleLowerCase(), category=$('archive-category').value, year=$('archive-year').value;
+    const stage=bounds(scheme()?.stages||[]).find(item=>item.start===$('archive-stage').value);
+    const filtered=state.data.events.filter(event=>{
+        const date=effectiveDate(event);
+        const text=[eventTitle(event),event.description,event.people,event.original_text,
+            ...(event.reflections||[]).map(item=>item.text)].join(' ').toLocaleLowerCase();
+        return (!query||text.includes(query)) && (!category||event.categories.includes(category))
+            && (!year||date?.slice(0,4)===year) && (!stage||date&&ordinal(date)>=stage.first&&ordinal(date)<=stage.last);
+    }).sort((a,b)=>(effectiveDate(b)||'').localeCompare(effectiveDate(a)||''));
+    $('archive-list').replaceChildren(...filtered.slice(0,archiveLimit).map(event=>entry(event,true)));
+    if(!filtered.length)$('archive-list').append(element('p','没有符合条件的事件。'));
+    $('archive-more').hidden=filtered.length<=archiveLimit;
+}
+$('archive-category').append(new Option('所有分类',''),...Object.entries(categories).map(([key,[name]])=>new Option(name,key)));
+for(const key of ['search','archive-category','archive-year','archive-stage']){
+    $(key).oninput=()=>{archiveLimit=30;renderArchive();};
+}
+$('archive-more').onclick=()=>{archiveLimit+=30;renderArchive();};
+$('wish-add').onclick=()=>{
+    openDay(null);editEvent();$('event-categories').querySelectorAll('input').forEach(input=>{input.checked=input.value==='wish';});
+    wishField();
+};
+
+function draftEditor(text, suggestion) {
+    openDay(today);editEvent();
+    const f=$('event-form'), fields=f.elements;
+    fields.description.value=text;pendingOriginal=text;
+    if(!suggestion)return;
+    fields.title.value=suggestion.title;
+    fields.date.value=suggestion.date||'';
+    fields.precision.value=suggestion.precision;
+    for(const input of $('event-categories').querySelectorAll('input'))input.checked=suggestion.categories.includes(input.value);
+    wishField();
+}
+$('draft-manual').onclick=()=>draftEditor($('draft-text').value.trim());
+$('draft-form').onsubmit=async event=>{
+    event.preventDefault();
+    const text=$('draft-text').value.trim(), submit=event.submitter;
+    if(!text){feedback('请先输入一段文字。',true);return;}
+    interact();submit.disabled=true;
+    feedback('正在调用灵石区生成可编辑草稿…');
+    try {
+        const suggestion=await api('POST',{text,request_id:crypto.randomUUID()},'/draft');
+        draftEditor(text,suggestion);feedback('请核对标题、分类和日期，再保存。');
+    } catch(error) {
+        draftEditor(text,null);feedback(error.message,true);
+    } finally {submit.disabled=false;}
+};
+
+async function sourcePage(offset) {
+    const kind=$('source-kind').value;
+    try {
+        const response=await api('GET',undefined,'/sources/'+kind+'?offset='+offset);
+        if(kind!==$('source-kind').value)return;
+        const list=$('source-list');list.replaceChildren();
+        for(const source of response.items){
+            const node=element('article','',{className:'tl-entry'}), copy=element('div','');
+            copy.append(element('h3',source.label),element('p',source.date||'日期待定'));
+            const action=button('关联到时间轴',async()=>{
+                if(state.data.events.some(event=>event.source?.id===source.id&&event.source.kind===kind)){
+                    feedback('该来源已关联。');return;
+                }
+                const data=structuredClone(state.data);
+                data.events.push({id:crypto.randomUUID(),title:'已关联记录',description:'',date:null,
+                    categories:[source.category],source:{kind,id:source.id}});
+                if(await save(data)){action.disabled=true;action.textContent='已关联';}
+            });
+            node.append(copy,action);list.append(node);
+        }
+        if(!response.items.length)list.append(element('p','这个功能区还没有可关联的记录。'));
+        sourcesOffset=response.next;$('source-next').hidden=sourcesOffset===null;
+    } catch(error) {feedback(error.message,true);}
+}
+$('source-load').onclick=()=>sourcePage(0);
+$('source-next').onclick=()=>sourcePage(sourcesOffset);
+$('source-kind').onchange=()=>{$('source-list').replaceChildren();$('source-next').hidden=true;};

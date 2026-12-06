@@ -45,3 +45,14 @@
 
 
 .tl-board input[type=date],.tl-board select{border:1px solid #374456;border-radius:6px;background:#141e2c;color:#e5e9f0;padding:.28rem .35rem;max-width:100%}
+
+.tl-records{margin-top:1.25rem}
+.tl-records>form,.tl-records>details{border-bottom:1px solid var(--border);padding:.85rem 0}
+.tl-records>details summary{font-weight:600;cursor:pointer;margin-bottom:.55rem}
+.tl-records>form>label{display:block;margin-bottom:.4rem}
+.tl-records textarea{width:100%;min-width:0;box-sizing:border-box;resize:vertical}
+.tl-archive-controls input{flex:1;min-width:6rem;max-width:15rem}
+.tl-archive-controls input[type=number]{max-width:6rem}
+.tl-reflections{margin:.7rem 0;padding-inline-start:.8rem;border-inline-start:1px solid var(--border)}
+.tl-reflections p{white-space:pre-wrap}.tl-reflections form textarea{width:100%}
+.tl-records .tl-actions{margin-block:.4rem}

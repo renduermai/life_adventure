@@ -34,6 +34,43 @@
     </div>
     <p class="tl-footnote">每个点是一天。地图长度可调整。</p>
   </section>
+  <section id="tl-records" class="tl-records" hidden>
+    <form id="tl-draft-form">
+      <label for="tl-draft-text">记录此刻的人生……</label>
+      <textarea id="tl-draft-text" rows="3" maxlength="2000" placeholder="例如：去年六月，我完成了第一次演出。"></textarea>
+      <div class="tl-actions"><button type="submit" class="button primary">AI 整理草稿</button><button id="tl-draft-manual" type="button">手动记录</button></div>
+    </form>
+    <details id="tl-archive">
+      <summary>人生事件档案</summary>
+      <div class="tl-actions tl-archive-controls">
+        <input id="tl-search" type="search" placeholder="搜索事件、人物或感悟" aria-label="搜索人生事件">
+        <select id="tl-archive-category" aria-label="按分类筛选"></select>
+        <select id="tl-archive-stage" aria-label="按阶段筛选"></select>
+        <input id="tl-archive-year" type="number" placeholder="年份" aria-label="按年份筛选" min="1700" max="9999">
+      </div>
+      <div id="tl-archive-list"></div>
+      <button type="button" id="tl-archive-more" hidden>显示更多</button>
+    </details>
+    <details id="tl-wishes">
+      <summary>未来心愿</summary>
+      <p>可以留空目标日期，或为心愿留下一个未来的时间点。</p>
+      <button type="button" id="tl-wish-add">＋ 新增心愿</button>
+      <div id="tl-wish-list"></div>
+    </details>
+    <details id="tl-source-panel">
+      <summary>关联其他功能区</summary>
+      <div class="tl-actions">
+        <select id="tl-source-kind" aria-label="来源功能区">
+          <option value="person">人物交往</option><option value="wish">心愿单</option><option value="life_os">人生运行系统</option>
+          <option value="quest">主线任务</option><option value="task">已完成副本</option><option value="distraction">杂念</option><option value="library">藏经阁</option>
+        </select>
+        <button type="button" id="tl-source-load">读取记录</button>
+      </div>
+      <div id="tl-source-list"></div>
+      <button type="button" id="tl-source-next" hidden>读取下一页</button>
+    </details>
+    <div class="tl-actions"><a class="button secondary" href="/api/life-timeline/export/json">导出 JSON</a><a class="button secondary" href="/api/life-timeline/export/csv">导出 CSV</a></div>
+  </section>
   <dialog id="tl-settings-dialog" class="tl-dialog">
     <header><h2>时间轴设置</h2><button type="button" data-close>关闭</button></header>
     <form id="tl-profile"><div class="tl-fields"><label>出生日期 <input name="birth" type="date" required></label><label>展示天数 <input name="total_days" type="number" min="1000" max="60000" required></label></div>
@@ -50,10 +87,11 @@
       <label>描述 <textarea name="description" rows="3" maxlength="2500"></textarea></label>
       <div class="tl-fields">
         <label>时间精度 <select name="precision"><option value="day">日</option><option value="month">月</option><option value="year">年</option><option value="age">年龄</option><option value="stage">阶段</option></select></label>
-        <label>日期 / 代表点 <input name="date" type="date" required></label><label>结束日期 <input name="end" type="date"></label>
+        <label>日期 / 代表点 <input name="date" type="date"></label><label>结束日期 <input name="end" type="date"></label>
         <label>时间说明 <input name="time_label" maxlength="100" placeholder="年龄或阶段精度请填写"></label>
       </div>
-      <label>相关人物 <input name="people" maxlength="200"></label>
+      <div class="tl-fields"><label>相关人物 <input name="people" maxlength="200"></label><label>重要程度 <input name="importance" type="number" min="1" max="5" value="3" required></label></div>
+      <label id="tl-wish-field" hidden>心愿状态 <select name="wish_state"><option value="open">尚未展开</option><option value="realized">已经实现</option><option value="released">不再追求</option></select></label>
       <fieldset><legend>事件分类</legend><div id="tl-event-categories" class="tl-actions"></div></fieldset>
       <div class="tl-actions"><label><input name="private" type="checkbox" checked> 私密</label><label><input name="replay" type="checkbox"> 允许回放</label></div>
       <button class="button primary">保存事件</button>

@@ -15,6 +15,7 @@ def upgrade():
         sa.Column("revision", sa.Integer(), nullable=False),
         sa.Column("data", sa.JSON(), nullable=False),
     )
+    op.execute("ALTER TABLE life_timelines ENABLE ROW LEVEL SECURITY")
 
 
 def downgrade():

@@ -89,7 +89,8 @@ export class LifeMap {
         for (const [day,items] of events) {
             const point=this.point(day);
             if(!point) continue;
-            const tags=[...new Set(items.flatMap(event=>event.categories))];
+            const tags=[...new Set(items.flatMap(event=>event.categories.map(tag=>
+                tag==='wish' && event.wish_state==='realized'?'highlight':tag)))];
             tags.forEach((tag,index)=>{
                 const color=categories[tag][1], r=Math.max(1.55,Math.min(6,this.stride*.34));
                 ctx.beginPath();
