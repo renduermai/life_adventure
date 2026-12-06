@@ -96,9 +96,17 @@
 | 灵石区、器灵、灵根 | 模型及 Supabase 配置展示、功能导览与问答、原文证据分析 |
 | 数据与恢复 | 业务数据导出与恢复指引 |
 
+## 人生时间轴
+
+在侧栏打开「人生时间轴」，输入出生日期即可查看完整三万天。每个点对应一个公历日。已走过的区域有连续灰色边界，今天以暖金光定位。切换分类或缩放只改变观察方式，事件始终留在原日期。可自愿开启某条回忆的回放，私密事件不会进入回放。
+
+![人生时间轴完整地图和回放，使用合成数据](docs/life-timeline/timeline-desktop.png)
+
+[阶段放大](docs/life-timeline/timeline-stage.png) · [手机点阵](docs/life-timeline/timeline-mobile.png) · [功能说明](docs/life-timeline/README.md)
+
 ## Windows 安装与启动
 
-项目已在 Windows 和 Python 3.11.9 上验证。应用期望的数据库迁移版本为 `0041_resonance_evidence`，启动时只检查版本。依赖版本见 `requirements*.txt` 和 `constraints.txt`。
+项目已在 Windows 和 Python 3.11.9 上验证。应用期望的数据库迁移版本为 `0042_life_timeline`，启动时只检查版本。依赖版本见 `requirements*.txt` 和 `constraints.txt`。
 
 ~~~powershell
 git clone https://github.com/renduermai/life_adventure.git

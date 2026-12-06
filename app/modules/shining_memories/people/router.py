@@ -20,14 +20,14 @@ def execute(request,operation):
     except MediaError as error:return error_response(request,error)
 
 
-async def mutation(request,schema,operation):
+async def mutation(request,schema,operation,*,max_bytes=65536):
     try:
         try:same_origin(request)
         except HTTPException:raise MediaError('origin','请从当前网站操作',403) from None
         raw=bytearray()
         async for chunk in request.stream():
             raw.extend(chunk)
-            if len(raw)>65536:raise MediaError('body_size','请求内容过大',413)
+            if len(raw)>max_bytes:raise MediaError('body_size','请求内容过大',413)
         try:data=schema.model_validate(json.loads(raw))
         except (ValueError,TypeError,ValidationError):raise MediaError('input','输入字段无效，请检查格式及长度') from None
         return await run_in_threadpool(execute,request,lambda db,uid:operation(db,uid,data))

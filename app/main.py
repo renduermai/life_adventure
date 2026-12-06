@@ -28,6 +28,7 @@ PAGES = {
     "shining-memories": {"title": "闪光的回忆", "subtitle": "记住重要的人、物与期待。", "symbol": "✩"},
     "distractions": {"title": "杂念", "subtitle": "思绪记录", "symbol": "✎"},
     "startup": {"title": "启动状态", "subtitle": "先定位此刻，再决定下一步。", "symbol": "◈"},
+    "life-timeline": {"title": "人生时间轴", "subtitle": "每个人都在进行一场属于自己的奥德赛。", "symbol": "◉"},
     "life-os": {"title": "人生运行系统", "subtitle": "先看见此刻，再慢慢找到适合自己的节奏。", "symbol": "◌"},
     "spirit-stones": {"title": "灵石区", "subtitle": "AI 能力中心", "symbol": "◆"},
     "spirit-root": {"title": "灵根", "subtitle": "从真实记录里看见反复出现的能力和信号。", "symbol": "❋"},
@@ -85,6 +86,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(friends_router)
     from app.modules.shining_memories.people.friend_map import router as friend_map_router
     app.include_router(friend_map_router)
+    from app.modules.life_timeline import router as timeline_router
+    app.include_router(timeline_router)
     from app.modules.shining_memories.resonance import GROUPS as resonance_groups, router as resonance_router
     app.include_router(resonance_router)
     from app.modules.shining_memories.people.analysis_router import router as person_analysis_router
@@ -183,6 +186,12 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     def library_page(request: Request):
         return templates.TemplateResponse(request=request, name="library.html", context={
             "pages": PAGES, "page": "library", "current": PAGES["library"], "app_name": settings.app_name})
+
+    @app.get('/life-timeline', response_class=HTMLResponse)
+    def life_timeline_page(request: Request):
+        return templates.TemplateResponse(request=request, name='life_timeline.html', context={
+            'pages': PAGES, 'page': 'life-timeline', 'current': PAGES['life-timeline'],
+            'app_name': settings.app_name})
 
     @app.get('/shining-memories', response_class=HTMLResponse)
     @app.get('/shining-memories/{section}', response_class=HTMLResponse)

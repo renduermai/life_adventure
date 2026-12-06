@@ -72,7 +72,7 @@ pg_restore --no-owner --no-privileges --exit-on-error --dbname=postgres 'X:\priv
 if ($LASTEXITCODE -ne 0) { throw '恢复未完成，保留原备份并排查，不启动写入' }
 ```
 
-Supabase自带扩展和权限可能造成冲突，须在测试目标验证，不删除平台schema解决冲突。完整dump已含结构和alembic_version，不能先建同名应用表再盲目导入。恢复后检查备份所记录的版本；当前项目要求0041_resonance_evidence，完整数据库备份包含朋友资料、事件、关系映射、功能区使用统计、灵根原文与证据以及人际共鸣图谱；如需要从纯空库只建结构才执行alembic upgrade head，但这不会还原私人数据。不要导入系统角色或随意覆盖Supabase托管schema。
+Supabase自带扩展和权限可能造成冲突，须在测试目标验证，不删除平台schema解决冲突。完整dump已含结构和alembic_version，不能先建同名应用表再盲目导入。恢复后检查备份所记录的版本；当前项目要求0042_life_timeline，完整数据库备份包含朋友资料、事件、关系映射、功能区使用统计、灵根原文与证据以及人际共鸣图谱；如需要从纯空库只建结构才执行alembic upgrade head，但这不会还原私人数据。不要导入系统角色或随意覆盖Supabase托管schema。
 
 ### 图片
 

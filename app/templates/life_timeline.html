@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block content %}
+<link rel="stylesheet" href="{{ url_for('static', path='css/life_timeline.css') }}">
+<script type="module" src="{{ url_for('static', path='js/life_timeline.js') }}"></script>
+<div class="timeline" id="life-timeline">
+  <p id="tl-status" role="status">正在读取时间轴…</p>
+  <section class="tl-setup" id="tl-setup" hidden>
+    <h2>从你出生那天开始</h2>
+    <form id="tl-initial"><label>出生日期 <input name="birth" type="date" required></label><button class="button primary">展开我的时间轴</button></form>
+  </section>
+  <section id="tl-board" class="tl-board" hidden>
+    <header class="tl-head"><div><h2>人生时间轴</h2><small id="tl-length">LIFE TIMELINE · 30,000 DAYS</small></div><div class="tl-actions"><button id="tl-today">定位今天</button><button id="tl-settings">设置</button></div></header>
+    <div class="tl-stats" id="tl-stats">
+      <div><strong id="tl-elapsed"></strong><small>已走过 · 天</small></div><div><strong id="tl-percent"></strong><small>人生进度</small></div><div><strong id="tl-future"></strong><small>尚未展开 · 天</small></div>
+    </div>
+    <div id="tl-schemes" class="tl-actions tl-schemes" aria-label="阶段分类"></div>
+    <div class="tl-actions tl-range">
+      <button data-range="full">完整人生</button><button data-range="current">当前阶段</button><button data-range="recent">最近三个阶段</button><button id="tl-range-open">自定义范围</button>
+      <label class="tl-date-jump">跳到日期 <input id="tl-jump" type="date"></label>
+    </div>
+    <form id="tl-range-form" class="tl-actions" hidden><label>起始 <input name="from" type="date" required></label><label>结束 <input name="to" type="date" required></label><button>查看范围</button></form>
+    <p id="tl-view-title" class="tl-caption"></p>
+    <div id="tl-map" class="tl-map">
+      <canvas id="tl-canvas" tabindex="0" role="img" aria-label="人生日期点阵。可用方向键选择日期，按 Enter 查看。"></canvas>
+      <i id="tl-glow" class="tl-glow" hidden></i>
+      <i id="tl-replay-point" class="tl-replay-point" hidden></i>
+      <i id="tl-selected" class="tl-selected" hidden></i>
+    </div>
+    <div id="tl-tooltip" class="tl-tooltip" hidden></div>
+    <div id="tl-legend" class="tl-actions tl-legend" aria-label="阶段图例"></div>
+    <div class="tl-replay">
+      <div class="tl-actions"><label>自动回放 <select id="tl-filter" aria-label="回放分类"></select></label><button id="tl-prev" aria-label="上一段记忆">⏮</button><button id="tl-play">播放</button><button id="tl-next" aria-label="下一段记忆">⏭</button><label>顺序 <select id="tl-order"><option value="date">时间顺序</option><option value="random">随机</option></select></label><label>停留 <select id="tl-speed"><option value="5000">5 秒</option><option value="8000">8 秒</option><option value="12000">12 秒</option></select></label></div>
+      <div id="tl-memory" class="tl-memory" aria-live="polite" hidden><small></small><h3></h3><p></p></div>
+    </div>
+    <p class="tl-footnote">每个点是一天。地图长度可调整。</p>
+  </section>
+  <dialog id="tl-settings-dialog" class="tl-dialog">
+    <header><h2>时间轴设置</h2><button type="button" data-close>关闭</button></header>
+    <form id="tl-profile"><div class="tl-fields"><label>出生日期 <input name="birth" type="date" required></label><label>展示天数 <input name="total_days" type="number" min="1000" max="60000" required></label></div>
+      <label><input name="show_stats" type="checkbox"> 显示统计</label><label><input name="animation" type="checkbox"> 今天的呼吸光效</label><label><input name="autoplay" type="checkbox"> 闲置时自动回放</label><button class="button primary">保存设置</button>
+    </form>
+    <section><h3>阶段设置</h3><div id="tl-stage-list"></div><div class="tl-actions"><button type="button" id="tl-stage-add">＋ 新增阶段</button><button type="button" id="tl-scheme-add">＋ 新建一套分类</button></div></section>
+    <form id="tl-stage-form" hidden><label>阶段名称 <input name="name" maxlength="100" required></label><div class="tl-fields"><label>起始日期 <input name="start" type="date" required></label><label>结束日期 <input name="end" type="date"></label><label>颜色 <input name="color" type="color" value="#8cc6b3"></label></div><button class="button primary">保存阶段</button></form>
+  </dialog>
+  <dialog id="tl-day-dialog" class="tl-dialog">
+    <header><div><h2 id="tl-day-title"></h2><p id="tl-day-info"></p></div><button type="button" data-close>关闭</button></header>
+    <div id="tl-day-events"></div><button id="tl-new-event" type="button">＋ 新增事件</button>
+    <form id="tl-event-form" hidden>
+      <label>标题 <input name="title" required maxlength="100"></label>
+      <label>描述 <textarea name="description" rows="3" maxlength="2500"></textarea></label>
+      <div class="tl-fields">
+        <label>时间精度 <select name="precision"><option value="day">日</option><option value="month">月</option><option value="year">年</option><option value="age">年龄</option><option value="stage">阶段</option></select></label>
+        <label>日期 / 代表点 <input name="date" type="date" required></label><label>结束日期 <input name="end" type="date"></label>
+        <label>时间说明 <input name="time_label" maxlength="100" placeholder="年龄或阶段精度请填写"></label>
+      </div>
+      <label>相关人物 <input name="people" maxlength="200"></label>
+      <fieldset><legend>事件分类</legend><div id="tl-event-categories" class="tl-actions"></div></fieldset>
+      <div class="tl-actions"><label><input name="private" type="checkbox" checked> 私密</label><label><input name="replay" type="checkbox"> 允许回放</label></div>
+      <button class="button primary">保存事件</button>
+    </form>
+  </dialog>
+</div>
+{% endblock %}
